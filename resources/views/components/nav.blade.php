@@ -4,20 +4,57 @@
 
     <button id="menuBtn" class="md:hidden border px-3 py-1 rounded">Menú</button>
 
-    <ul id="menu"
-        class="hidden md:flex gap-6 text-gray-700">
+    <ul id="menu" class="hidden md:flex items-center gap-6 text-gray-700">
       <li><a href="{{ route('home') }}" class="hover:text-black">Inicio</a></li>
       <li><a href="{{ route('books.index') }}" class="hover:text-black">Catálogo</a></li>
       <li><a href="{{ route('contact') }}" class="hover:text-black">Contacto</a></li>
       <li><a href="{{ route('about') }}" class="hover:text-black">Acerca</a></li>
-      <li><a href="/login" class="hover:text-black">Entrar</a></li>
+
+      @auth
+        {{-- (Opcional) Link admin si tiene rol --}}
+        @role('admin')
+          <li><a href="{{ route('admin.dashboard') }}" class="hover:text-black">Admin</a></li>
+        @endrole
+
+        <li class="text-gray-500">
+          {{ auth()->user()->name ?? auth()->user()->email }}
+        </li>
+        <li>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="hover:text-black">Salir</button>
+          </form>
+        </li>
+      @else
+        <li><a href="{{ route('login') }}" class="hover:text-black">Entrar</a></li>
+        <li><a href="{{ route('register') }}" class="hover:text-black">Registro</a></li>
+      @endauth
     </ul>
   </div>
+
+  {{-- Menú móvil --}}
   <ul id="menuMobile" class="md:hidden hidden flex-col gap-2 p-4 border-t text-gray-700">
     <li><a href="{{ route('home') }}">Inicio</a></li>
     <li><a href="{{ route('books.index') }}">Catálogo</a></li>
     <li><a href="{{ route('contact') }}">Contacto</a></li>
     <li><a href="{{ route('about') }}">Acerca</a></li>
-    <li><a href="/login">Entrar</a></li>
+
+    @auth
+      @role('admin')
+        <li><a href="{{ route('admin.dashboard') }}">Admin</a></li>
+      @endrole
+      <li class="text-gray-500">
+        {{ auth()->user()->name ?? auth()->user()->email }}
+      </li>
+      <li>
+        <form method="POST" action="{{ route('logout') }}" class="inline">
+          @csrf
+          <button>Salir</button>
+        </form>
+      </li>
+    @else
+      <li><a href="{{ route('login') }}">Entrar</a></li>
+      <li><a href="{{ route('register') }}">Registro</a></li>
+    @endauth
   </ul>
 </nav>

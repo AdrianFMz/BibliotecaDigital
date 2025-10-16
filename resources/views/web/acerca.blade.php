@@ -1,6 +1,7 @@
-@extends('layouts.app')
-@section('title','Acerca')
-@section('content')
-  <h1 class="text-xl font-semibold mb-2">Acerca</h1>
-  <p>Este proyecto es una Biblioteca Digital para aprendizaje.</p>
-@endsection
+<x-app-layout>
+  <x-slot name="header">
+    <h2 class="font-semibold text-xl text-gray-800">Acerca</h2>
+  </x-slot>
+
+  <p>Proyecto Biblioteca Digital para aprendizaje.</p>
+</x-app-layout>

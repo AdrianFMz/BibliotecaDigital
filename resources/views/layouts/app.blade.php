@@ -1,26 +1,38 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@yield('title','Biblioteca')</title>
-  @vite(['resources/css/app.css','resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-gray-100">
+{{-- resources/views/layouts/app.blade.php --}}
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<x-nav/>
-<!--
-  <nav class="w-full bg-white border-b">
-    <div class="max-w-5xl mx-auto flex items-center gap-6 p-4">
-      <a href="{{ route('home') }}" class="font-semibold">Inicio</a>
-      <a href="{{ route('books.index') }}" class="text-gray-600 hover:text-black">Catálogo</a>
-      <a href="{{ route('contact') }}" class="text-gray-600 hover:text-black">Contacto</a>
-    </div>
-  </nav>
+        <title>{{ config('app.name', 'Laravel') }}</title>
 
--->
-  <main class="max-w-5xl mx-auto p-4">
-    @yield('content')
-  </main>
-</body>
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+
+        <!-- Scripts -->
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="font-sans antialiased">
+        <div class="min-h-screen bg-gray-100">
+            {{-- Navbar: DEBE existir en resources/views/layouts/navigation.blade.php --}}
+            @include('layouts.navigation')
+
+            {{-- Encabezado opcional de cada página (slot "header") --}}
+            @isset($header)
+                <header class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        {{ $header }}
+                    </div>
+                </header>
+            @endisset
+
+            {{-- Contenido principal de la página (slot) --}}
+            <main>
+                {{ $slot }}
+            </main>
+        </div>
+    </body>
 </html>

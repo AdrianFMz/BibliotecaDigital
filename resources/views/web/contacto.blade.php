@@ -1,6 +1,7 @@
-@extends('layouts.app')
-@section('title','Contacto')
-@section('content')
-  <h1 class="text-xl font-semibold mb-2">Contacto</h1>
+<x-app-layout>
+  <x-slot name="header">
+    <h2 class="font-semibold text-xl text-gray-800">Contacto</h2>
+  </x-slot>
+
   <p>soporte@biblioteca.local</p>
-@endsection
+</x-app-layout>
