@@ -13,15 +13,25 @@
 
   <div class="grid md:grid-cols-3 gap-4">
     @forelse($books as $b)
-      <div class="bg-white rounded shadow p-4">
-        <div class="text-xs text-gray-500">{{ $b->isbn }}</div>
-        <h3 class="font-semibold">{{ $b->title }}</h3>
-        <p class="text-gray-600">{{ $b->author }}</p>
-        <p class="text-xs text-gray-500">{{ $b->genre }} · {{ $b->publication_year }}</p>
-      </div>
-    @empty
-      <p>No se encontraron libros.</p>
-    @endforelse
+  <div class="bg-white rounded shadow p-4">
+    {{-- Portada (con fallback si no hay o falla) --}}
+    <img
+      src="{{ $b->cover_image ?: asset('images/placeholder-book.jpg') }}"
+      alt="Portada de {{ $b->title }}"
+      class="w-full aspect-[2/3] object-cover rounded mb-3"
+      loading="lazy"
+      onerror="this.onerror=null;this.src='{{ asset('images/placeholder-book.jpg') }}';"
+    />
+
+    {{-- Datos --}}
+    <div class="text-xs text-gray-500">{{ $b->isbn }}</div>
+    <h3 class="font-semibold">{{ $b->title }}</h3>
+    <p class="text-gray-600">{{ $b->author }}</p>
+    <p class="text-xs text-gray-500">{{ $b->genre }} · {{ $b->publication_year }}</p>
+  </div>
+@empty
+  <p>No se encontraron libros.</p>
+@endforelse
   </div>
 
   <div class="mt-4">{{ $books->links() }}</div>
