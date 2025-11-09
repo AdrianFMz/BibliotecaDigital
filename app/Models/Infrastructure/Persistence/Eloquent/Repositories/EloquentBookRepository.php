@@ -8,15 +8,31 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class EloquentBookRepository implements BookRepository
 {
-    public function search(array $f, int $perPage = 12): LengthAwarePaginator
+    /**
+     * Busca y pagina libros con filtros opcionales.
+     *
+     * Espera keys: title, author, genre, isbn
+     */
+    public function search(array $filters, int $perPage = 12): LengthAwarePaginator
     {
         $q = BookModel::query();
 
-        if (!empty($f['title']))  $q->where('title', 'like', '%'.$f['title'].'%');
-        if (!empty($f['author'])) $q->where('author','like', '%'.$f['author'].'%');
-        if (!empty($f['genre']))  $q->where('genre', $f['genre']);
-        if (!empty($f['isbn']))   $q->where('isbn',  $f['isbn']);
+        if (!empty($filters['title'])) {
+            $q->where('title', 'like', '%'.$filters['title'].'%');
+        }
+        if (!empty($filters['author'])) {
+            $q->where('author', 'like', '%'.$filters['author'].'%');
+        }
+        if (!empty($filters['genre'])) {
+            $q->where('genre', 'like', '%'.$filters['genre'].'%');
+        }
+        if (!empty($filters['isbn'])) {
+            $q->where('isbn', 'like', '%'.$filters['isbn'].'%');
+        }
 
-        return $q->orderBy('title')->paginate($perPage)->withQueryString();
+        return $q->orderBy('title')
+                 ->paginate($perPage)
+                 ->withQueryString();
     }
 }
+

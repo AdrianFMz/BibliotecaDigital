@@ -2,8 +2,8 @@
 
 namespace App\Models\Infrastructure\Persistence\Eloquent\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class BookModel extends Model
 {
@@ -15,9 +15,13 @@ class BookModel extends Model
       'pages','cover_image','description','available_copies','total_copies'
     ];
 
+
+    /*
     protected static function newFactory()
     {
         return \Database\Factories\BookFactory::new();
     }
+
+    */
 }
 

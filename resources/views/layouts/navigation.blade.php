@@ -12,6 +12,23 @@
       <li><a href="{{ route('contact') }}" class="hover:text-black">Contacto</a></li>
       <li><a href="{{ route('about') }}" class="hover:text-black">Acerca</a></li>
 
+
+      @role('admin|librarian')
+        <li><a href="{{ route('admin.books.index') }}">Libros (Admin)</a></li>
+      @endrole
+
+      @role('admin|librarian')
+        <li><a href="{{ route('admin.loans.index') }}">Préstamos</a></li>
+      @endrole
+
+      @role('admin')
+        <li><a href="{{ route('admin.users.index') }}">Usuarios & Roles</a></li>
+      @endrole
+
+      @auth
+        <li><a href="{{ route('loans.mine') }}">Mis préstamos</a></li>
+      @endauth
+
       @auth
         @role('admin')
           <li><a href="{{ route('admin.dashboard') }}" class="hover:text-black">Admin</a></li>
@@ -37,6 +54,22 @@
     <li><a href="{{ route('books.index') }}">Catálogo</a></li>
     <li><a href="{{ route('contact') }}">Contacto</a></li>
     <li><a href="{{ route('about') }}">Acerca</a></li>
+
+    @role('admin|librarian')
+    <li><a href="{{ route('admin.books.index') }}">Libros (Admin)</a></li>
+    @endrole
+
+    @role('admin|librarian')
+      <li><a href="{{ route('admin.loans.index') }}">Préstamos</a></li>
+    @endrole
+
+    @role('admin')
+      <li><a href="{{ route('admin.users.index') }}">Usuarios & Roles</a></li>
+    @endrole
+
+    @auth
+      <li><a href="{{ route('loans.mine') }}">Mis préstamos</a></li>
+    @endauth
 
     @auth
     

@@ -28,11 +28,36 @@
     <h3 class="font-semibold">{{ $b->title }}</h3>
     <p class="text-gray-600">{{ $b->author }}</p>
     <p class="text-xs text-gray-500">{{ $b->genre }} · {{ $b->publication_year }}</p>
+
+
+    
+    @php $sinCopias = ($b->available_copies ?? 0) <= 0; @endphp
+
+    @auth
+      <form method="POST" action="{{ route('loans.request') }}">@csrf
+        <input type="hidden" name="book_id" value="{{ $b->id }}">
+        <button
+          class="mt-2 px-3 py-1 rounded text-white {{ $sinCopias ? 'bg-gray-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-black' }}"
+          {{ $sinCopias ? 'disabled' : '' }}
+        >
+          {{ $sinCopias ? 'Sin copias' : 'Solicitar préstamo' }}
+        </button>
+      </form>
+    @endauth
+
+
+    @if(session('ok'))
+      <div class="mb-3 p-2 rounded bg-green-100 text-green-800">{{ session('ok') }}</div>
+    @endif
+
   </div>
 @empty
   <p>No se encontraron libros.</p>
 @endforelse
   </div>
+
+ 
+
 
   <div class="mt-4">{{ $books->links() }}</div>
 </x-app-layout>
