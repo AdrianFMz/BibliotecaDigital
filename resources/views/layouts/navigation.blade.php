@@ -29,6 +29,18 @@
         <li><a href="{{ route('loans.mine') }}">Mis préstamos</a></li>
       @endauth
 
+      @role('librarian')
+        <li><a href="{{ route('librarian.dashboard') }}">Bibliotecario</a></li>
+      @endrole
+        <li><a href="{{ route('reader.dashboard') }}">Mi panel</a></li>
+
+        @auth
+          @role('admin|librarian')
+            <li><a href="{{ route('admin.stats.index') }}" class="hover:text-black">Estadísticas</a></li>
+          @endrole
+        @endauth
+
+
       @auth
         @role('admin')
           <li><a href="{{ route('admin.dashboard') }}" class="hover:text-black">Admin</a></li>
@@ -73,6 +85,19 @@
 
     @auth
     
+
+    @role('librarian')
+      <li><a href="{{ route('librarian.dashboard') }}">Bibliotecario</a></li>
+    @endrole
+      <li><a href="{{ route('reader.dashboard') }}">Mi panel</a></li>
+
+
+      @auth
+        @role('admin|librarian')
+          <li><a href="{{ route('admin.stats.index') }}" class="hover:text-black">Estadísticas</a></li>
+        @endrole
+      @endauth
+
       @role('admin')
         <li><a href="{{ route('admin.dashboard') }}">Admin</a></li>
       @endrole

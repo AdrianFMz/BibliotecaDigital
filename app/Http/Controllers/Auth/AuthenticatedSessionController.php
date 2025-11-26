@@ -24,11 +24,32 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+     
+
+        if (! \Auth::attempt($request->only('email','password'), $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'Credenciales inválidas'])->onlyInput('email');
+        }
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        // Redirección por rol
+        if ($user->hasRole('admin')) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+        if ($user->hasRole('librarian')) {
+            return redirect()->intended(route('librarian.dashboard'));
+        }
+        // lector (o sin rol específico)
+        return redirect()->intended(route('reader.dashboard'));
+
+
     }
 
     /**

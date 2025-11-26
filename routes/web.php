@@ -7,6 +7,15 @@ use App\Http\Controllers\Admin\BookCrudController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\Loans\MyLoansController;
 use App\Http\Controllers\Admin\LoanAdminController;
+use App\Http\Controllers\Api\BookApiController;
+
+use App\Http\Controllers\Admin\StatsController;
+
+
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/books', [BookApiController::class,'index'])->name('books.index');
+});
+
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -31,9 +40,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth','role:admin|librarian'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
-        Route::resource('books', \App\Http\Controllers\Admin\BookCrudController::class);
         Route::get('/loans', [LoanAdminController::class, 'index'])->name('loans.index');
         Route::post('/loans/{loan}/approve', [LoanAdminController::class, 'approve'])->name('loans.approve');
+        Route::post('/loans/{loan}/return',  [LoanAdminController::class, 'forceReturn'])->name('loans.return');
+        Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
+        Route::get('/stats/export', [StatsController::class, 'export'])->name('stats.export');
+
     });
 
     Route::middleware(['auth','role:admin'])
@@ -56,6 +68,20 @@ Route::middleware(['auth','role:admin|librarian'])
     Route::post('/prestamos', [MyLoansController::class, 'store'])->name('loans.request');
     Route::post('/prestamos/{loan}/devolver', [MyLoansController::class, 'return'])->name('loans.return');
 });
+
+
+
+    Route::middleware(['auth','role:admin'])
+        ->get('/admin/dashboard', fn() => view('admin.dashboard'))
+        ->name('admin.dashboard');
+
+    Route::middleware(['auth','role:librarian'])
+        ->get('/librarian/dashboard', fn() => view('librarian.dashboard'))
+        ->name('librarian.dashboard');
+
+    Route::middleware(['auth'])
+        ->get('/reader/dashboard', fn() => view('reader.dashboard'))
+        ->name('reader.dashboard');
 
 
 

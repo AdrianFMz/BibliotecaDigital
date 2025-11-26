@@ -31,6 +31,13 @@ class MyLoansController extends Controller
             return back()->with('ok','Ya tienes este libro solicitado o prestado.');
         }
 
+        app(\App\Domain\Loans\Repositories\LoanRepository::class)->createRequested($userId, $bookId);
+
+        if ($r->wantsJson()) {
+            return response()->json(['ok'=>true,'msg'=>'Solicitud enviada']);
+        }
+        return redirect()->route('loans.mine')->with('ok','Solicitud enviada');
+
         $this->repo->createRequested($userId, $bookId);
 
         // (opcional) redirige a "Mis préstamos" con mensaje
@@ -38,7 +45,17 @@ class MyLoansController extends Controller
     }
 
     public function return(Request $r, int $loanId){
-        $this->repo->markReturned($loanId);
-        return back()->with('ok','Libro devuelto');
+        try{
+            $this->repo->markReturned($loanId);
+            if ($r->wantsJson()) {
+                return response()->json(['ok'=>true,'id'=>$loanId,'returned_at'=>now()->format('Y-m-d')]);
+            }
+            return back()->with('ok','Libro devuelto');
+        }catch(\Throwable $e){
+            if ($r->wantsJson()) {
+                return response()->json(['ok'=>false,'msg'=>$e->getMessage()], 422);
+            }
+            return back()->withErrors(['return'=>$e->getMessage()]);
+        }
     }
 }

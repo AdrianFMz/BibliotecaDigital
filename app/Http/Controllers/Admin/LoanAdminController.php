@@ -24,7 +24,34 @@ class LoanAdminController extends Controller
 
     public function approve(Request $r, int $loanId){
         $r->validate(['due_at'=>['required','date']]);
-        $this->repo->approve($loanId, new \DateTimeImmutable($r->input('due_at')));
-        return back()->with('ok','Préstamo aprobado');
+
+        try {
+            $this->repo->approve($loanId, new \DateTimeImmutable($r->input('due_at')));
+            if ($r->wantsJson()) {
+                return response()->json(['ok' => true, 'id' => $loanId]);
+            }
+            return back()->with('ok','Préstamo aprobado');
+        } catch (\Throwable $e) {
+            if ($r->wantsJson()) {
+                return response()->json(['ok' => false, 'msg' => $e->getMessage()], 422);
+        }
+            return back()->withErrors(['approve' => $e->getMessage()]);
+        }
     }
+
+    public function forceReturn(int $loan)
+    {
+        try {
+            $this->repo->markReturned($loan);
+
+            return request()->wantsJson()
+                ? response()->json(['ok'=>true,'returned_at'=>now()->format('Y-m-d')])
+                : back()->with('ok','Devuelto');
+        } catch (\Throwable $e) {
+            return request()->wantsJson()
+                ? response()->json(['ok'=>false,'msg'=>$e->getMessage()], 422)
+                : back()->withErrors(['return'=>$e->getMessage()]);
+        }
+    }
+
 }
