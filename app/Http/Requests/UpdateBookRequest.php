@@ -24,6 +24,8 @@ class UpdateBookRequest extends FormRequest
             'description' => ['nullable','string'],
             'available_copies' => ['required','integer','min:0'],
             'total_copies' => ['required','integer','min:0','gte:available_copies'],
+            'synopsis' => ['nullable','string'],
+            'file_url' => ['nullable','url','max:2048'],
         ];
     }
 }

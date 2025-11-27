@@ -14,23 +14,61 @@ class BookSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\Infrastructure\Persistence\Eloquent\Models\BookModel::truncate();
+        // NUNCA truncar aquí si hay FK desde loans
+        // BookModel::truncate();  // <- QUITAR ESTO
 
-        $path = base_path('database/seeders/data/books.json');
-
-        if (! file_exists($path)) {
-            $this->command->warn('⚠️ No se encontró database/seeders/data/books.json. Se omite.');
+        $path = storage_path('app/books.json');
+        if (!file_exists($path)) {
+            $this->command->warn('⚠️ No se encontró storage/app/books.json. Se omite.');
             return;
         }
 
-        $data = json_decode(file_get_contents($path), true);
-
-        if (! is_array($data)) {
-            $this->command->error('❌ books.json inválido (JSON mal formado).');
+        $json = json_decode(file_get_contents($path), true);
+        if (!is_array($json)) {
+            $this->command->warn('⚠️ books.json no es un arreglo válido.');
             return;
         }
 
-        \App\Models\Infrastructure\Persistence\Eloquent\Models\BookModel::insert($data);
-        $this->command->info('✅ Libros importados: '.count($data));
+        $count = 0;
+        foreach ($json as $row) {
+            $title  = trim((string)($row['title']  ?? ''));
+            $author = trim((string)($row['author'] ?? ''));
+            $isbn   = trim((string)($row['isbn']   ?? ''));
+
+            // Si no hay isbn, usamos (title, author) como clave de coincidencia
+            $match = !empty($isbn)
+                ? ['isbn' => $isbn]
+                : ['title' => $title, 'author' => $author];
+
+            // Normaliza año y otros campos
+            $year = isset($row['publication_year']) ? (int)$row['publication_year'] : null;
+            if ($year && ($year < 0 || $year > 2100)) {
+                $year = null;
+            }
+
+            $synopsis = $row['synopsis']    ?? ($row['description'] ?? null);
+            $fileUrl  = $row['file_url']    ?? null;
+            $cover    = $row['cover_image'] ?? null;
+            $copies   = isset($row['available_copies']) ? (int)$row['available_copies'] : 1;
+
+            BookModel::updateOrCreate(
+                $match,
+                [
+                    'title'             => $title ?: 'Sin título',
+                    'author'            => $author ?: 'Desconocido',
+                    'genre'             => $row['genre'] ?? null,
+                    'publication_year'  => $year,
+                    'available_copies'  => $copies >= 0 ? $copies : 0,
+                    'cover_image'       => $cover,
+                    'synopsis'          => $synopsis,
+                    'file_url'          => $fileUrl,
+                    'isbn'              => $isbn ?: null,
+                ]
+            );
+
+            $count++;
+        }
+
+        $this->command->info("✅ Libros importados/actualizados: {$count}");
     }
 }

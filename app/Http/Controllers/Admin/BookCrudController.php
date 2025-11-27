@@ -35,9 +35,19 @@ class BookCrudController extends Controller
 
     public function store(StoreBookRequest $request)
     {
-        // Como tu repo no tiene "create" aún, usamos el modelo directamente aquí.
-        BookModel::create($request->validated());
-        return redirect()->route('admin.books.index')->with('ok','Libro creado');
+        $data = $request->validated();
+
+        // Compat: si el form manda 'description', lo mapeamos a 'synopsis'
+        if (!isset($data['synopsis']) && !empty($data['description'])) {
+            $data['synopsis'] = $data['description'];
+        }
+        unset($data['description']); // no existe en DB
+
+        BookModel::create($data);
+
+        return redirect()
+            ->route('admin.books.index')
+            ->with('ok','Libro creado');
     }
 
     public function edit(BookModel $book)
@@ -47,8 +57,18 @@ class BookCrudController extends Controller
 
     public function update(UpdateBookRequest $request, BookModel $book)
     {
-        $book->update($request->validated());
-        return redirect()->route('admin.books.index')->with('ok','Libro actualizado');
+         $data = $request->validated();
+
+        if (!isset($data['synopsis']) && !empty($data['description'])) {
+            $data['synopsis'] = $data['description'];
+        }
+        unset($data['description']);
+
+        $book->update($data);
+
+        return redirect()
+            ->route('admin.books.index')
+            ->with('ok','Libro actualizado');
     }
 
     public function destroy(BookModel $book)

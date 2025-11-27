@@ -1,5 +1,6 @@
 <nav x-data="{ open:false }" class="w-full bg-white border-b">
-  <div class="max-w-5xl mx-auto flex items-center justify-between p-4">
+  <div class=" mx-auto flex items-center justify-between p-4">
+            <!--max-w-5xl-->
     <a href="{{ route('home') }}" class="font-semibold">Biblioteca</a>
 
     <button @click="open = !open" class="md:hidden border px-3 py-1 rounded">
@@ -7,7 +8,7 @@
     </button>
 
     <ul class="hidden md:flex items-center gap-6 text-gray-700">
-      <li><a href="{{ route('home') }}" class="hover:text-black">Inicio</a></li>
+      
       <li><a href="{{ route('books.index') }}" class="hover:text-black">Catálogo</a></li>
       <li><a href="{{ route('contact') }}" class="hover:text-black">Contacto</a></li>
       <li><a href="{{ route('about') }}" class="hover:text-black">Acerca</a></li>
@@ -26,7 +27,7 @@
       @endrole
 
       @auth
-        <li><a href="{{ route('loans.mine') }}">Mis préstamos</a></li>
+        <li><a href="{{ route('loans.index.me') }}">Mis préstamos</a></li>
       @endauth
 
       @role('librarian')
@@ -80,7 +81,7 @@
     @endrole
 
     @auth
-      <li><a href="{{ route('loans.mine') }}">Mis préstamos</a></li>
+      <li><a href="{{ route('loans.index.me') }}">Mis préstamos</a></li>
     @endauth
 
     @auth

@@ -6,48 +6,34 @@ use App\Http\Controllers\Controller;
 use App\Domain\Books\Repositories\BookRepository;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use App\Models\Infrastructure\Persistence\Eloquent\Models\BookModel;
 
 class BookApiController extends Controller
 {
     public function __construct(private BookRepository $repo) {}
 
-    public function index(Request $r): ResourceCollection
-    {
-        $filters = [
-            'title'  => $r->string('title')->toString() ?: null,
-            'author' => $r->string('author')->toString() ?: null,
-            'genre'  => $r->string('genre')->toString() ?: null,
-            'isbn'   => $r->string('isbn')->toString() ?: null,
-        ];
-        $perPage = $r->integer('perPage') ?? 12;
+    public function index(Request $r)
+        {
+            $q = BookModel::query();
 
-        $page = $this->repo->search($filters, $perPage);
+            if ($t = trim((string) $r->input('title')))  $q->where('title',  'like', "%{$t}%");
+            if ($a = trim((string) $r->input('author'))) $q->where('author', 'like', "%{$a}%");
+            if ($g = trim((string) $r->input('genre')))  $q->where('genre',  'like', "%{$g}%");
+            if ($i = trim((string) $r->input('isbn')))   $q->where('isbn',   'like', "%{$i}%");
 
-        return new class($page) extends ResourceCollection {
-            public function toArray($request)
-            {
-                return [
-                    'data' => $this->collection->map(function ($b) {
-                        return [
-                            'id' => $b->id,
-                            'isbn' => $b->isbn,
-                            'title' => $b->title,
-                            'author' => $b->author,
-                            'genre' => $b->genre,
-                            'publication_year' => $b->publication_year,
-                            'cover_image' => $b->cover_image,
-                            'available_copies' => $b->available_copies,
-                            'total_copies' => $b->total_copies,
-                        ];
-                    }),
-                    'meta' => [
-                        'current_page' => $this->resource->currentPage(),
-                        'per_page'     => $this->resource->perPage(),
-                        'total'        => $this->resource->total(),
-                        'last_page'    => $this->resource->lastPage(),
-                    ],
-                ];
-            }
-        };
-    }
+            $perPage = max(1, (int) $r->input('perPage', 12));
+            $page    = max(1, (int) $r->input('page', 1));
+
+            $p = $q->orderBy('title')->paginate($perPage, ['*'], 'page', $page);
+
+            return response()->json([
+                'data' => $p->items(), // id, title, author, genre, publication_year, isbn, available_copies, cover_image, ...
+                'meta' => [
+                    'current_page' => $p->currentPage(),
+                    'last_page'    => $p->lastPage(),
+                    'per_page'     => $p->perPage(),
+                    'total'        => $p->total(),
+                ],
+            ]);
+        }
 }

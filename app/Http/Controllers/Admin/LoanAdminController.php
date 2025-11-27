@@ -54,4 +54,24 @@ class LoanAdminController extends Controller
         }
     }
 
+    public function indexJson(\Illuminate\Http\Request $r)
+    {
+        $this->authorize('viewAny', \App\Infrastructure\Persistence\Eloquent\Models\LoanModel::class);
+
+        $q = \App\Infrastructure\Persistence\Eloquent\Models\LoanModel::with(['user','book'])->latest();
+
+        return response()->json([
+            'items' => $q->limit(50)->get()->map(fn($l)=>[
+                'id'=>$l->id,
+                'user'=>$l->user?->email,
+                'book'=>$l->book?->title,
+                'status'=>$l->status,
+                'created_at'=>optional($l->created_at)->format('Y-m-d'),
+                'loaned_at'=>optional($l->loaned_at)->format('Y-m-d'),
+                'due_at'=>optional($l->due_at)->format('Y-m-d'),
+                'returned_at'=>optional($l->returned_at)->format('Y-m-d'),
+            ]),
+        ]);
+    }
+
 }

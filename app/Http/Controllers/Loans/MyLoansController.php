@@ -36,12 +36,12 @@ class MyLoansController extends Controller
         if ($r->wantsJson()) {
             return response()->json(['ok'=>true,'msg'=>'Solicitud enviada']);
         }
-        return redirect()->route('loans.mine')->with('ok','Solicitud enviada');
+        return redirect()->route('loans.index.me')->with('ok','Solicitud enviada');
 
         $this->repo->createRequested($userId, $bookId);
 
         // (opcional) redirige a "Mis préstamos" con mensaje
-        return redirect()->route('loans.mine')->with('ok','Solicitud enviada');
+        return redirect()->route('loans.index.me')->with('ok','Solicitud enviada');
     }
 
     public function return(Request $r, int $loanId){
@@ -57,5 +57,26 @@ class MyLoansController extends Controller
             }
             return back()->withErrors(['return'=>$e->getMessage()]);
         }
+    }
+
+
+    public function indexJson(\Illuminate\Http\Request $r)
+    {
+        $uid = $r->user()->id;
+
+        $q = \App\Models\Infrastructure\Persistence\Eloquent\Models\LoanModel::with('book')
+            ->where('user_id',$uid)->latest();
+
+        return response()->json([
+            'items' => $q->limit(50)->get()->map(fn($l)=>[
+                'id'=>$l->id,
+                'book'=>$l->book?->title,
+                'status'=>$l->status,
+                'created_at'=>optional($l->created_at)->format('Y-m-d'),
+                'loaned_at'=>optional($l->loaned_at)->format('Y-m-d'),
+                'due_at'=>optional($l->due_at)->format('Y-m-d'),
+                'returned_at'=>optional($l->returned_at)->format('Y-m-d'),
+            ]),
+        ]);
     }
 }

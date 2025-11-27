@@ -43,11 +43,7 @@
     <input name="cover_image" value="{{ old('cover_image', $b->cover_image ?? '') }}" class="w-full border p-2 rounded">
     @error('cover_image')<div class="text-red-600 text-sm">{{ $message }}</div>@enderror
   </div>
-  <div class="md:col-span-2">
-    <label class="block text-sm">Descripción</label>
-    <textarea name="description" rows="4" class="w-full border p-2 rounded">{{ old('description', $b->description ?? '') }}</textarea>
-    @error('description')<div class="text-red-600 text-sm">{{ $message }}</div>@enderror
-  </div>
+
   <div>
     <label class="block text-sm">Copias disponibles</label>
     <input type="number" name="available_copies" value="{{ old('available_copies', $b->available_copies ?? 0) }}" class="w-full border p-2 rounded">
@@ -58,4 +54,24 @@
     <input type="number" name="total_copies" value="{{ old('total_copies', $b->total_copies ?? 0) }}" class="w-full border p-2 rounded">
     @error('total_copies')<div class="text-red-600 text-sm">{{ $message }}</div>@enderror
   </div>
+
+  {{-- …tus campos existentes… --}}
+
+  <div class="md:col-span-2">
+    <label class="block text-sm">Sinopsis</label>
+    <textarea name="synopsis" rows="6" class="w-full border p-2 rounded"
+              placeholder="Resumen o sinopsis del libro…">{{ old('synopsis', $b->synopsis ?? '') }}</textarea>
+    @error('synopsis')<div class="text-red-600 text-sm">{{ $message }}</div>@enderror
+  </div>
+
+  <div class="md:col-span-2">
+    <label class="block text-sm">URL de lectura (PDF o enlace)</label>
+    <input name="file_url" value="{{ old('file_url', $b->file_url ?? '') }}" class="w-full border p-2 rounded"
+          placeholder="https://… (PDF público, Drive con permisos, etc.)">
+    @error('file_url')<div class="text-red-600 text-sm">{{ $message }}</div>@enderror
+    
+  </div>
+
+
+
 </div>

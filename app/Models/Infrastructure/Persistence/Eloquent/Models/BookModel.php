@@ -11,8 +11,8 @@ class BookModel extends Model
 
     protected $table = 'books';
     protected $fillable = [
-      'isbn','title','author','genre','publication_year','publisher',
-      'pages','cover_image','description','available_copies','total_copies'
+      'title','author','genre','isbn','publication_year',
+      'available_copies','cover_image','synopsis','file_url'
     ];
 
 
